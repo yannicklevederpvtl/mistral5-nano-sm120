@@ -88,13 +88,33 @@ Env overrides: `SPEC_TOKENS`, `MAX_MODEL_LEN`, `GPU`, `GPU_MEMORY_UTILIZATION`,
 
 ## Measured (1× RTX PRO 6000 Blackwell, this recipe)
 
-Single-stream, `reasoning_effort=low`, ~400 completion tokens (wall-clock / usage):
+Defaults under test unless noted: Humming MoE + `linear_backend=humming`, MTP-1,
+`max_model_len=262144`, `reasoning_effort=low`.
+
+### Single-stream
+
+~400 completion tokens (wall-clock / usage):
 
 | Config | Code tok/s | Prose tok/s |
 |---|---:|---:|
 | Early Humming MoE, MTP-3 | ~106 | ~87 |
 | + `linear_backend=humming`, MTP-2 | ~154 | ~118 |
 | Same + MTP-1 | ~148 | ~131 |
+
+### Concurrent decode (batching)
+
+Short prompt (~100 tokens in), `max_tokens=256`, **warm** second pass at each
+concurrency (first pass discarded — Triton/graph JIT). **Aggregate** = total
+completion tokens ÷ wall (whole box). Per-stream is each client’s own rate.
+
+| Concurrency | Aggregate tok/s | Per-stream tok/s | p50 latency |
+|---:|---:|---|---:|
+| C1 | ~158 | ~158 | ~1.6 s |
+| C2 | ~280 | ~140–142 | ~1.8 s |
+| C4 | ~483 | ~121–126 | ~2.1 s |
+| C8 | ~829 | ~104–111 | ~2.4 s |
+
+Scales cleanly through C8 on this profile (no concurrency cliff).
 
 Post-READY warm: tiny ping **~2.8 s → ~0.08 s** after a one-shot completion
 (wired into `./scripts/start.sh --wait`).
