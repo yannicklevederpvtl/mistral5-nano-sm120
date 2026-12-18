@@ -88,6 +88,9 @@ Env overrides: `SPEC_TOKENS`, `MAX_MODEL_LEN`, `GPU`, `GPU_MEMORY_UTILIZATION`,
 
 ## Measured (1× RTX PRO 6000 Blackwell, this recipe)
 
+Numbers below were measured at a **~300 W** power limit (Max-Q-class envelope)
+on 1× RTX PRO 6000 Blackwell. Higher TDP SKUs may run faster.
+
 Defaults under test unless noted: Humming MoE + `linear_backend=humming`, MTP-1,
 `max_model_len=262144`, `reasoning_effort=low`.
 
