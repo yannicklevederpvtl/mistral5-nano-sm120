@@ -1,0 +1,13 @@
+.DS_Store
+*.pyc
+__pycache__/
+.env
+.env.*
+*.log
+.cache/
+hf-cache/
+*.safetensors
+RECIPE_PIN.txt
+.mistral5_nano_api_key
+
+build.log
